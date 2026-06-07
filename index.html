@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>مترجم المراثي — Elegy Translator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<!-- Puter.js: free, keyless AI fallback -->
+<script src="https://js.puter.com/v2/"></script>
+<style>
+  :root{
+    --bg:#f4efe3; --bg2:#ece3d0; --panel:#fbf8f0;
+    --ink:#221c16; --muted:#6c6151; --faint:#8a7f6c;
+    --accent:#6e1423; --accent-soft:#8a2733; --gold:#a8854a;
+    --line:rgba(40,30,20,.14); --line-strong:rgba(40,30,20,.28);
+    --shadow:0 1px 2px rgba(40,28,16,.06),0 8px 30px rgba(60,40,20,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(168,133,74,.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(110,20,35,.07), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"EB Garamond", Georgia, serif;
+    line-height:1.6;
+    min-height:100vh;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+  }
+  .wrap{position:relative; z-index:1; max-width:880px; margin:0 auto; padding:28px 20px 80px}
+
+  /* Header */
+  header{display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:8px}
+  .brand .deco{color:var(--gold); letter-spacing:.4em; font-size:12px; margin-bottom:6px; font-family:"EB Garamond"}
+  .brand h1{
+    font-family:"Amiri",serif; font-weight:700; margin:0; line-height:1.15;
+    font-size:clamp(28px,6vw,44px); color:var(--accent);
+  }
+  .brand .sub{font-family:"Cormorant Garamond",serif; font-size:clamp(15px,3vw,19px); color:var(--muted); margin-top:4px; letter-spacing:.02em}
+  .tools{display:flex; gap:8px; flex-shrink:0}
+  .icon-btn{
+    background:var(--panel); border:1px solid var(--line); color:var(--ink);
+    width:42px; height:42px; border-radius:11px; cursor:pointer; font-size:16px;
+    display:flex; align-items:center; justify-content:center; transition:.18s; box-shadow:var(--shadow);
+  }
+  .icon-btn:hover{border-color:var(--accent); color:var(--accent); transform:translateY(-1px)}
+  .lang-btn{width:auto; padding:0 14px; font-family:"EB Garamond"; font-weight:500; gap:6px}
+
+  .rule{height:1px; background:linear-gradient(90deg,transparent,var(--line-strong),transparent); margin:18px 0 22px}
+
+  /* Settings */
+  .settings{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px 18px 6px;
+    margin-bottom:22px; box-shadow:var(--shadow); display:none;
+  }
+  .settings.open{display:block; animation:drop .25s ease}
+  @keyframes drop{from{opacity:0; transform:translateY(-6px)}to{opacity:1; transform:none}}
+  .settings h3{margin:0 0 12px; font-family:"Cormorant Garamond"; font-size:20px; color:var(--accent); font-weight:600}
+  .field{margin-bottom:14px}
+  .field label{display:block; font-size:13px; color:var(--muted); margin-bottom:5px; font-weight:500}
+  .field .hint{font-size:12px; color:var(--faint); margin-top:4px; line-height:1.5}
+  .field .hint a{color:var(--accent-soft)}
+  input[type=text],input[type=password],select,textarea{
+    width:100%; font-family:inherit; font-size:15px; color:var(--ink);
+    background:#fff; border:1px solid var(--line-strong); border-radius:10px; padding:10px 12px; transition:.15s;
+  }
+  input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(110,20,35,.10)}
+  .row{display:flex; gap:12px; flex-wrap:wrap}
+  .row .field{flex:1; min-width:160px}
+  .switch{display:flex; align-items:center; gap:10px; cursor:pointer; user-select:none}
+  .switch input{display:none}
+  .track{width:42px; height:24px; background:var(--line-strong); border-radius:20px; position:relative; transition:.2s; flex-shrink:0}
+  .track::after{content:""; position:absolute; top:3px; inset-inline-start:3px; width:18px; height:18px; background:#fff; border-radius:50%; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .switch input:checked + .track{background:var(--accent)}
+  .switch input:checked + .track::after{inset-inline-start:21px}
+
+  /* Input */
+  .editor textarea{min-height:180px; resize:vertical; line-height:1.9; font-family:"Amiri",serif; font-size:19px}
+  .input-bar{display:flex; gap:10px; margin-top:12px; flex-wrap:wrap}
+  .btn{
+    font-family:"EB Garamond"; font-size:16px; font-weight:500; cursor:pointer; border-radius:11px;
+    padding:11px 20px; border:1px solid transparent; transition:.18s; display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-primary{background:var(--accent); color:#fdf6ec; box-shadow:0 4px 14px rgba(110,20,35,.25)}
+  .btn-primary:hover{background:var(--accent-soft); transform:translateY(-1px)}
+  .btn-primary:disabled{opacity:.55; cursor:not-allowed; transform:none}
+  .btn-ghost{background:transparent; color:var(--muted); border-color:var(--line-strong)}
+  .btn-ghost:hover{color:var(--accent); border-color:var(--accent)}
+  .spacer{flex:1}
+
+  /* Status */
+  .status{display:none; align-items:center; gap:12px; margin:22px 0; color:var(--muted); font-size:15px}
+  .status.show{display:flex}
+  .spinner{width:20px; height:20px; border:2.5px solid var(--line-strong); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; flex-shrink:0}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .err{display:none; background:#fbeeee; border:1px solid #e3b7b7; color:#7a1f1f; padding:14px 16px; border-radius:12px; margin:18px 0; font-size:15px; line-height:1.6}
+  .err.show{display:block}
+
+  /* Clarify */
+  .clarify{display:none; background:var(--panel); border:1px solid var(--gold); border-radius:16px; padding:20px; margin:22px 0; box-shadow:var(--shadow)}
+  .clarify.show{display:block; animation:drop .3s ease}
+  .clarify h3{margin:0 0 6px; font-family:"Cormorant Garamond"; font-size:21px; color:var(--accent)}
+  .clarify .intro{font-size:14px; color:var(--muted); margin-bottom:16px}
+  .q-card{border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; background:#fff}
+  .q-term{font-family:"Amiri"; font-size:22px; color:var(--accent); font-weight:700}
+  .q-ctx{font-family:"Amiri"; font-size:16px; color:var(--muted); margin:4px 0 8px; line-height:1.7}
+  .q-text{font-size:14px; color:var(--ink); margin-bottom:8px}
+  .q-guess{font-size:13px; color:var(--faint); margin-bottom:8px; font-style:italic}
+
+  /* Output */
+  .output{margin-top:10px}
+  .out-head{display:none; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:10px}
+  .out-head.show{display:flex}
+  .out-head h2{font-family:"Cormorant Garamond"; font-weight:600; color:var(--accent); margin:0; font-size:24px}
+  .out-actions{display:flex; gap:8px}
+  .mini{font-size:13px; padding:7px 13px; border-radius:9px; background:var(--panel); border:1px solid var(--line); color:var(--muted); cursor:pointer; transition:.15s}
+  .mini:hover{color:var(--accent); border-color:var(--accent)}
+
+  .poem{background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:30px clamp(18px,5vw,40px); box-shadow:var(--shadow)}
+  .couplet{padding:14px 0; opacity:0; animation:rise .5s ease forwards}
+  @keyframes rise{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+  .couplet .ar{font-family:"Amiri",serif; font-size:clamp(20px,4.5vw,25px); line-height:1.85; color:var(--ink); direction:rtl; text-align:right}
+  .couplet .en{font-family:"EB Garamond",serif; font-size:clamp(15px,3.6vw,18px); line-height:1.6; color:var(--accent-soft); direction:ltr; text-align:left; margin-top:4px}
+  .couplet .note{font-size:13px; color:var(--faint); font-style:italic; direction:ltr; text-align:left; margin-top:3px}
+  .couplet .note::before{content:"※ "; color:var(--gold)}
+  .divider{display:flex; align-items:center; gap:14px; padding:16px 4px; color:var(--gold)}
+  .divider::before,.divider::after{content:""; flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--line-strong),transparent)}
+  .divider .dot{font-size:14px}
+
+  footer{text-align:center; color:var(--faint); font-size:13px; margin-top:34px; line-height:1.7}
+  footer .free{color:var(--gold); font-weight:600}
+  .engine-pill{display:inline-block; font-size:12px; color:var(--muted); background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:3px 11px; margin-inline-start:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="deco">۞ &nbsp; KARBALA &nbsp; ۞</div>
+      <h1 id="ui-title">مترجم المراثي والعزاء</h1>
+      <div class="sub" id="ui-sub">ترجمة دقيقة بيت بيت — فصحى وعامية ولهجة عراقية</div>
+    </div>
+    <div class="tools">
+      <button class="icon-btn lang-btn" id="langBtn" title="Language">EN</button>
+      <button class="icon-btn" id="gearBtn" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <div class="rule"></div>
+
+  <!-- SETTINGS -->
+  <div class="settings" id="settings">
+    <h3 id="ui-settings">الإعدادات</h3>
+    <div class="row">
+      <div class="field">
+        <label id="ui-engine-l">محرّك الترجمة</label>
+        <select id="engine">
+          <option value="auto">تلقائي (Gemini إذا فيه مفتاح، وإلا Puter)</option>
+          <option value="puter">Puter.js — بدون مفتاح</option>
+          <option value="gemini">Google Gemini — بمفتاح</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="ui-review-l">مراجعة إضافية للدقة</label>
+        <label class="switch"><input type="checkbox" id="review" checked><span class="track"></span><span id="ui-review-t">مفعّلة (تمرّ على الترجمة مرتين)</span></label>
+        <div class="hint" id="ui-review-h">يترجم ثم يراجع ترجمته لتصحيح أي خطأ — يستخدم طلبين بدل واحد.</div>
+      </div>
+    </div>
+    <div class="field">
+      <label id="ui-key-l">مفتاح Gemini (اختياري — لجودة أعلى)</label>
+      <input type="password" id="gkey" placeholder="AIza..." autocomplete="off" />
+      <div class="hint" id="ui-key-h">
+        مجاني تماماً. أنشئه من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> والصقه هنا. يُحفظ في متصفحك فقط.
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label id="ui-gmodel-l">موديل Gemini</label>
+        <select id="gmodel">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (موصى به)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro (أدق، أبطأ)</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (أسرع)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="ui-pmodel-l">موديل Puter</label>
+        <select id="pmodel">
+          <option value="google/gemini-3.5-flash">google/gemini-3.5-flash</option>
+          <option value="claude-sonnet-4.6">claude-sonnet-4.6</option>
+          <option value="openai/gpt-5.4-nano">openai/gpt-5.4-nano</option>
+          <option value="qwen/qwen3.7-plus">qwen/qwen3.7-plus</option>
+        </select>
+      </div>
+    </div>
+    <div class="input-bar">
+      <button class="btn btn-primary" id="saveBtn" style="padding:9px 18px;font-size:15px"><span id="ui-save">حفظ</span></button>
+      <span id="savedMsg" style="align-self:center;color:var(--gold);font-size:14px;display:none">✓ تم الحفظ</span>
+    </div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="editor">
+    <textarea id="poem" placeholder="الصق شعر العزاء أو الرثاء هنا...
+
+مثال:
+عمّه زينب يعلم الله ما نسيت الغاضريّه
+عمّه زينب او على بالي تمر كل لحظه رقيه"></textarea>
+    <div class="input-bar">
+      <button class="btn btn-primary" id="translateBtn"><span id="ui-translate">ترجم البيت بالبيت</span> ↵</button>
+      <button class="btn btn-ghost" id="sampleBtn"><span id="ui-sample">مثال</span></button>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" id="clearBtn"><span id="ui-clear">مسح</span></button>
+    </div>
+  </div>
+
+  <!-- STATUS -->
+  <div class="status" id="status"><div class="spinner"></div><span id="statusText"></span></div>
+  <div class="err" id="err"></div>
+
+  <!-- CLARIFY -->
+  <div class="clarify" id="clarify">
+    <h3 id="ui-clarify-t">قبل الترجمة — كلمات أبي أتأكد منها</h3>
+    <div class="intro" id="ui-clarify-i">في كلمات غير واضحة، وضّحها لي عشان أعطيك ترجمة صح. أو خلّها فاضية وأستخدم تخميني.</div>
+    <div id="qList"></div>
+    <div class="input-bar">
+      <button class="btn btn-primary" id="answersBtn"><span id="ui-answers">أكمل الترجمة</span></button>
+      <button class="btn btn-ghost" id="skipBtn"><span id="ui-skip">تخطَّ — استخدم تخمينك</span></button>
+    </div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="output">
+    <div class="out-head" id="outHead">
+      <h2 id="ui-out">الترجمة</h2>
+      <div class="out-actions">
+        <button class="mini" id="copyBtn">📋 <span id="ui-copy">نسخ</span></button>
+        <button class="mini" id="dlBtn">⬇ <span id="ui-dl">تنزيل</span></button>
+        <button class="mini" id="reBtn">↻ <span id="ui-re">إعادة</span></button>
+      </div>
+    </div>
+    <div id="poemOut"></div>
+  </div>
+
+  <footer>
+    <span id="ui-foot">ترجمة بالذكاء الاصطناعي</span> · <span class="free" id="ui-free">مجاني بالكامل</span>
+    <span class="engine-pill" id="enginePill"></span>
+  </footer>
+
+</div>
+
+<script>
+"use strict";
+
+/* ---------------- i18n ---------------- */
+const I18N = {
+  ar:{
+    title:"مترجم المراثي والعزاء", sub:"ترجمة دقيقة بيت بيت — فصحى وعامية ولهجة عراقية",
+    settings:"الإعدادات", engineL:"محرّك الترجمة", reviewL:"مراجعة إضافية للدقة",
+    reviewT:"مفعّلة (تمرّ على الترجمة مرتين)", reviewH:"يترجم ثم يراجع ترجمته لتصحيح أي خطأ — يستخدم طلبين بدل واحد.",
+    keyL:"مفتاح Gemini (اختياري — لجودة أعلى)",
+    keyH:'مجاني تماماً. أنشئه من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> والصقه هنا. يُحفظ في متصفحك فقط.',
+    gmodelL:"موديل Gemini", pmodelL:"موديل Puter", save:"حفظ",
+    translate:"ترجم البيت بالبيت", sample:"مثال", clear:"مسح",
+    clarifyT:"قبل الترجمة — كلمات أبي أتأكد منها",
+    clarifyI:"في كلمات غير واضحة، وضّحها لي عشان أعطيك ترجمة صح. أو خلّها فاضية وأستخدم تخميني.",
+    answers:"أكمل الترجمة", skip:"تخطَّ — استخدم تخمينك",
+    out:"الترجمة", copy:"نسخ", dl:"تنزيل", re:"إعادة",
+    foot:"ترجمة بالذكاء الاصطناعي", free:"مجاني بالكامل",
+    yourAnswer:"المعنى الصحيح…", guessPre:"تخميني: ",
+    stAnalyze:"أقرأ القصيدة وأتأكد من الكلمات…", stTranslate:"أترجم بيت بيت…", stReview:"أراجع الترجمة للدقة…",
+    emptyInput:"الصق نص القصيدة أولاً.", errPre:"صار خطأ: ",
+    copied:"✓ تم النسخ", langBtn:"EN"
+  },
+  en:{
+    title:"Elegy & Lament Translator", sub:"Faithful line-by-line — Classical, colloquial & Iraqi dialect",
+    settings:"Settings", engineL:"Translation engine", reviewL:"Extra accuracy review",
+    reviewT:"On (passes over the translation twice)", reviewH:"Translates, then reviews its own work to fix errors — uses two requests instead of one.",
+    keyL:"Gemini key (optional — higher quality)",
+    keyH:'Completely free. Create one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> and paste it here. Stored only in your browser.',
+    gmodelL:"Gemini model", pmodelL:"Puter model", save:"Save",
+    translate:"Translate line by line", sample:"Sample", clear:"Clear",
+    clarifyT:"Before translating — words to confirm",
+    clarifyI:"Some words are ambiguous. Clarify them for an accurate translation, or leave blank to use my best guess.",
+    answers:"Finish translation", skip:"Skip — use your guess",
+    out:"Translation", copy:"Copy", dl:"Download", re:"Redo",
+    foot:"AI translation", free:"Completely free",
+    yourAnswer:"Correct meaning…", guessPre:"my guess: ",
+    stAnalyze:"Reading the poem and checking words…", stTranslate:"Translating line by line…", stReview:"Reviewing for accuracy…",
+    emptyInput:"Paste the poem text first.", errPre:"Something went wrong: ",
+    copied:"✓ Copied", langBtn:"ع"
+  }
+};
+let LANG = localStorage.getItem("ut_lang") || "ar";
+
+const $ = id => document.getElementById(id);
+
+function applyLang(){
+  const t = I18N[LANG];
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+  $("ui-title").textContent=t.title; $("ui-sub").textContent=t.sub;
+  $("ui-settings").textContent=t.settings; $("ui-engine-l").textContent=t.engineL;
+  $("ui-review-l").textContent=t.reviewL; $("ui-review-t").textContent=t.reviewT; $("ui-review-h").textContent=t.reviewH;
+  $("ui-key-l").textContent=t.keyL; $("ui-key-h").innerHTML=t.keyH;
+  $("ui-gmodel-l").textContent=t.gmodelL; $("ui-pmodel-l").textContent=t.pmodelL; $("ui-save").textContent=t.save;
+  $("ui-translate").textContent=t.translate; $("ui-sample").textContent=t.sample; $("ui-clear").textContent=t.clear;
+  $("ui-clarify-t").textContent=t.clarifyT; $("ui-clarify-i").textContent=t.clarifyI;
+  $("ui-answers").textContent=t.answers; $("ui-skip").textContent=t.skip;
+  $("ui-out").textContent=t.out; $("ui-copy").textContent=t.copy; $("ui-dl").textContent=t.dl; $("ui-re").textContent=t.re;
+  $("ui-foot").textContent=t.foot; $("ui-free").textContent=t.free;
+  $("langBtn").textContent=t.langBtn;
+}
+
+/* ---------------- Settings ---------------- */
+function loadSettings(){
+  $("engine").value   = localStorage.getItem("ut_engine") || "auto";
+  $("review").checked = localStorage.getItem("ut_review") !== "0";
+  $("gkey").value     = localStorage.getItem("ut_gkey") || "";
+  $("gmodel").value   = localStorage.getItem("ut_gmodel") || "gemini-2.5-flash";
+  $("pmodel").value   = localStorage.getItem("ut_pmodel") || "google/gemini-3.5-flash";
+  updatePill();
+}
+function saveSettings(){
+  localStorage.setItem("ut_engine",$("engine").value);
+  localStorage.setItem("ut_review",$("review").checked?"1":"0");
+  localStorage.setItem("ut_gkey",$("gkey").value.trim());
+  localStorage.setItem("ut_gmodel",$("gmodel").value);
+  localStorage.setItem("ut_pmodel",$("pmodel").value);
+  updatePill();
+  const m=$("savedMsg"); m.style.display="inline"; setTimeout(()=>m.style.display="none",1600);
+}
+function activeEngine(){
+  const e=$("engine").value, hasKey=!!$("gkey").value.trim();
+  if(e==="auto") return hasKey?"gemini":"puter";
+  return e;
+}
+function updatePill(){
+  const e=activeEngine();
+  $("enginePill").textContent = e==="gemini" ? "Gemini · "+$("gmodel").value : "Puter · "+$("pmodel").value;
+}
+
+/* ---------------- Line parsing ---------------- */
+// classify each raw line; build tokens preserving stanza breaks
+function tokenize(text){
+  const raw = text.replace(/\r/g,"").split("\n");
+  const tokens=[]; let idx=0; let pendingSep=false;
+  const isSep = s => s.trim()!=="" && /^[\*\-_=~•·.◆●○٭★☆\s]+$/.test(s);
+  for(const ln of raw){
+    if(ln.trim()===""||isSep(ln)){ pendingSep=true; continue; }
+    if(pendingSep && tokens.length){ tokens.push({type:"sep"}); }
+    pendingSep=false;
+    idx++;
+    tokens.push({type:"line", i:idx, ar:ln.trim()});
+  }
+  return tokens;
+}
+
+/* ---------------- Prompt building ---------------- */
+const SYSTEM = `You are an expert literary translator of Arabic elegiac poetry, especially Husayni mourning poetry (شعر العزاء / الرثاء الحسيني) written in Classical Arabic (فصحى) and in Iraqi and Gulf colloquial dialects (اللهجة العراقية والخليجية والعامية). You produce ACCURATE, dignified, faithful English that preserves meaning, religious references and emotional weight.
+
+DOMAIN KNOWLEDGE — these texts mourn the tragedy of Karbala and Ahl al-Bayt. Recognise and render names/terms correctly, transliterating proper nouns (do NOT translate them literally):
+- الحسين = Imam Husayn · زينب / العقيلة = Lady Zaynab (al-'Aqila) · رقية = Ruqayyah · السكينة/سكينه = Sukayna
+- الزهراء / فاطمة = Fatima al-Zahra · الباقر = Imam al-Baqir · المهدي / أبو صالح = Imam al-Mahdi
+- العباس / أبو الفضل = al-'Abbas (Abu al-Fadl) · الشمر = Shimr · الغاضرية = al-Ghadiriyya (Karbala)
+- المخيم / الصيوان / الخيم = the camp / tents · السبايا / السبي = the captives · النشامى = the brave men
+- معارة = the burial ground/path · الطف = al-Taff (Karbala)
+
+DIALECT — translate MEANING, not word-for-word. Examples of Iraqi/Gulf forms: چبدتي = my dear one ("my liver", a term of deep endearment) · اچفوفه = his hands/palms · امّچ = your mother · هسّه = now · ضليت = I kept (doing) · احمحم = I cleared my throat / called out hoarsely · اتصيح = she cries out · يمّچ = beside you · چان = was · لاچن = but/yet · مشّايه = servants/walkers (in the procession) · يلملم = Yalamlam (a place) used here for hyperbole of pain. Render laments naturally in mournful English.
+
+ACCURACY PROTOCOL:
+1. Read the WHOLE poem first for context.
+2. Only if you are GENUINELY uncertain about a word/phrase (rare dialect, ambiguous spelling, likely typo, unidentifiable proper noun) AND the uncertainty would materially change the meaning — ASK the user before translating. Do not ask about things you can reasonably infer. Keep questions few (max 6) and only the truly ambiguous ones.
+3. Otherwise translate every single line.
+4. One English rendering per provided Arabic line, aligned by its index number. Keep proper nouns transliterated. Be faithful, not stiff.`;
+
+function numberedList(tokens){
+  return tokens.filter(t=>t.type==="line").map(t=>`${t.i}. ${t.ar}`).join("\n");
+}
+
+function translatePrompt(fullPoem, tokens, answers, forceDone){
+  let p = `FULL POEM (for context):\n${fullPoem}\n\nCONTENT LINES TO TRANSLATE (translate each by its index number):\n${numberedList(tokens)}\n\n`;
+  if(answers && answers.length){
+    p += `The user has answered your earlier questions — use these meanings:\n`;
+    answers.forEach(a=>{ p += `• "${a.term}" → ${a.answer}\n`; });
+    p += `\n`;
+  }
+  if(forceDone){
+    p += `You already have the clarifications you need. Do NOT ask again. Set "status":"done" and translate ALL lines.\n\n`;
+  }
+  p += `Respond with ONLY a JSON object (no markdown, no commentary) in EXACTLY this schema:
+{
+  "status": "done" | "needs_clarification",
+  "questions": [ { "term": "<Arabic word/phrase>", "context": "<the line it is in>", "question_ar": "<short question in Arabic asking what it means>", "guess_en": "<your best-guess English meaning>" } ],
+  "translations": [ { "i": <line index number>, "en": "<faithful English translation of that line>", "note_en": "<optional very brief note; omit if not needed>" } ]
+}
+If status is "needs_clarification": include "questions"; you may leave "translations" empty.
+If status is "done": include one translation object for EVERY line index, in order. Output nothing outside the JSON.`;
+  return p;
+}
+
+function reviewPrompt(fullPoem, tokens, draft){
+  const draftList = draft.map(d=>`${d.i}. ${d.en}`).join("\n");
+  return `Below is an Arabic poem (numbered lines) and a DRAFT English translation. Review the draft CRITICALLY for accuracy, faithful dialect/meaning, correct religious references and dignified tone. Fix every error or awkward phrasing.
+
+ARABIC LINES:
+${numberedList(tokens)}
+
+DRAFT ENGLISH:
+${draftList}
+
+Respond with ONLY a JSON object (no markdown): {"status":"done","translations":[{"i":<index>,"en":"<corrected translation>","note_en":"<optional>"}]}. Provide one object for every line index, in order. Output nothing outside the JSON.`;
+}
+
+/* ---------------- AI engines ---------------- */
+function extractPuterText(resp){
+  if(resp==null) return "";
+  if(typeof resp==="string") return resp;
+  if(resp.message){
+    const c=resp.message.content;
+    if(typeof c==="string") return c;
+    if(Array.isArray(c)) return c.map(p=>typeof p==="string"?p:(p&&p.text)||"").join("");
+  }
+  if(typeof resp.text==="string") return resp.text;
+  if(resp.content){
+    const c=resp.content;
+    if(typeof c==="string") return c;
+    if(Array.isArray(c)) return c.map(p=>(p&&p.text)||"").join("");
+  }
+  try{return String(resp);}catch(e){return JSON.stringify(resp);}
+}
+
+async function callPuter(userPrompt){
+  if(typeof puter==="undefined"||!puter.ai||!puter.ai.chat){
+    throw new Error("Puter.js لم يُحمّل — تحقق من اتصال الإنترنت. / Puter.js failed to load.");
+  }
+  const resp = await puter.ai.chat(SYSTEM+"\n\n"+userPrompt, {
+    model:$("pmodel").value, temperature:0.2, max_tokens:8000
+  });
+  return extractPuterText(resp);
+}
+
+async function callGemini(userPrompt){
+  const key=$("gkey").value.trim();
+  if(!key) throw new Error("لا يوجد مفتاح Gemini. / No Gemini key set.");
+  const model=$("gmodel").value;
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const body={
+    systemInstruction:{parts:[{text:SYSTEM}]},
+    contents:[{role:"user",parts:[{text:userPrompt}]}],
+    generationConfig:{temperature:0.2,maxOutputTokens:8192,responseMimeType:"application/json"}
+  };
+  for(let attempt=0;attempt<4;attempt++){
+    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
+    if(r.status===429){ await new Promise(s=>setTimeout(s,(attempt+1)*2500)); continue; }
+    const data=await r.json();
+    if(!r.ok){ throw new Error((data.error&&data.error.message)||("HTTP "+r.status)); }
+    const cand=data.candidates&&data.candidates[0];
+    if(!cand){
+      const fb=data.promptFeedback&&data.promptFeedback.blockReason;
+      throw new Error(fb?("blocked: "+fb):"no response from model");
+    }
+    const parts=(cand.content&&cand.content.parts)||[];
+    return parts.map(p=>p.text||"").join("");
+  }
+  throw new Error("rate limited (429) — انتظر دقيقة وأعد المحاولة / wait a minute and retry");
+}
+
+async function callAI(userPrompt){
+  return activeEngine()==="gemini" ? callGemini(userPrompt) : callPuter(userPrompt);
+}
+
+function parseJSON(raw){
+  let s=(raw||"").trim();
+  s=s.replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
+  const a=s.indexOf("{"), b=s.lastIndexOf("}");
+  if(a>=0&&b>a) s=s.slice(a,b+1);
+  return JSON.parse(s);
+}
+
+/* ---------------- Flow ---------------- */
+let CURRENT_TOKENS=[], CURRENT_FULL="", CURRENT_DRAFT=[];
+
+function setStatus(show,text){ const el=$("status"); el.classList.toggle("show",show); if(text)$("statusText").textContent=text; }
+function showErr(msg){ const el=$("err"); el.textContent=I18N[LANG].errPre+msg; el.classList.add("show"); }
+function clearErr(){ $("err").classList.remove("show"); }
+function hideClarify(){ $("clarify").classList.remove("show"); }
+
+async function startTranslate(){
+  clearErr(); hideClarify();
+  $("poemOut").innerHTML=""; $("outHead").classList.remove("show");
+  const text=$("poem").value;
+  if(!text.trim()){ showErr(I18N[LANG].emptyInput); return; }
+  CURRENT_TOKENS=tokenize(text); CURRENT_FULL=text.trim();
+  if(!CURRENT_TOKENS.some(t=>t.type==="line")){ showErr(I18N[LANG].emptyInput); return; }
+  $("translateBtn").disabled=true;
+  try{
+    setStatus(true,I18N[LANG].stAnalyze);
+    const raw=await callAI(translatePrompt(CURRENT_FULL,CURRENT_TOKENS,null,false));
+    const res=parseJSON(raw);
+    if(res.status==="needs_clarification" && Array.isArray(res.questions) && res.questions.length){
+      setStatus(false); renderClarify(res.questions);
+    }else{
+      await finishWith(res.translations||[]);
+    }
+  }catch(e){ setStatus(false); showErr(e.message||String(e)); }
+  finally{ $("translateBtn").disabled=false; }
+}
+
+async function continueWithAnswers(answers){
+  clearErr(); hideClarify(); $("translateBtn").disabled=true;
+  try{
+    setStatus(true,I18N[LANG].stTranslate);
+    const raw=await callAI(translatePrompt(CURRENT_FULL,CURRENT_TOKENS,answers,true));
+    const res=parseJSON(raw);
+    await finishWith(res.translations||[]);
+  }catch(e){ setStatus(false); showErr(e.message||String(e)); }
+  finally{ $("translateBtn").disabled=false; }
+}
+
+async function finishWith(translations){
+  let final=translations;
+  if($("review").checked && translations.length){
+    try{
+      setStatus(true,I18N[LANG].stReview);
+      const raw=await callAI(reviewPrompt(CURRENT_FULL,CURRENT_TOKENS,translations));
+      const res=parseJSON(raw);
+      if(Array.isArray(res.translations)&&res.translations.length) final=res.translations;
+    }catch(e){ /* keep draft if review fails */ }
+  }
+  CURRENT_DRAFT=final;
+  setStatus(false);
+  render(final);
+}
+
+/* ---------------- Render ---------------- */
+function render(translations){
+  const map={}; translations.forEach(t=>{ map[t.i]={en:t.en||"",note:t.note_en||""}; });
+  const out=$("poemOut"); out.innerHTML=""; let delay=0;
+  for(const tok of CURRENT_TOKENS){
+    if(tok.type==="sep"){
+      const d=document.createElement("div"); d.className="divider"; d.innerHTML='<span class="dot">۞</span>'; out.appendChild(d); continue;
+    }
+    const tr=map[tok.i]||{en:"",note:""};
+    const c=document.createElement("div"); c.className="couplet"; c.style.animationDelay=delay+"ms"; delay+=60;
+    const ar=document.createElement("div"); ar.className="ar"; ar.textContent=tok.ar; c.appendChild(ar);
+    const en=document.createElement("div"); en.className="en"; en.textContent=tr.en; c.appendChild(en);
+    if(tr.note){ const n=document.createElement("div"); n.className="note"; n.textContent=tr.note; c.appendChild(n); }
+    out.appendChild(c);
+  }
+  $("outHead").classList.add("show");
+  $("outHead").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function renderClarify(questions){
+  const t=I18N[LANG]; const list=$("qList"); list.innerHTML="";
+  questions.slice(0,6).forEach((q,k)=>{
+    const card=document.createElement("div"); card.className="q-card";
+    card.innerHTML=`<div class="q-term">${esc(q.term||"")}</div>`+
+      (q.context?`<div class="q-ctx">${esc(q.context)}</div>`:"")+
+      (q.question_ar?`<div class="q-text">${esc(q.question_ar)}</div>`:"")+
+      (q.guess_en?`<div class="q-guess">${esc(t.guessPre+q.guess_en)}</div>`:"");
+    const inp=document.createElement("input"); inp.type="text"; inp.placeholder=t.yourAnswer; inp.dataset.term=q.term||""; inp.dataset.guess=q.guess_en||"";
+    card.appendChild(inp); list.appendChild(card);
+  });
+  $("clarify").classList.add("show");
+  $("clarify").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function collectAnswers(){
+  return [...$("qList").querySelectorAll("input")].map(i=>({
+    term:i.dataset.term, answer:(i.value.trim()|| ("(best guess) "+i.dataset.guess))
+  }));
+}
+function esc(s){ return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ---------------- Output actions ---------------- */
+function asText(){
+  let s=""; const map={}; CURRENT_DRAFT.forEach(t=>map[t.i]=t);
+  for(const tok of CURRENT_TOKENS){
+    if(tok.type==="sep"){ s+="\n* * *\n\n"; continue; }
+    const tr=map[tok.i]||{};
+    s+=tok.ar+"\n"+(tr.en||"")+"\n\n";
+  }
+  return s.trim();
+}
+
+/* ---------------- Sample ---------------- */
+const SAMPLE=`عمّه زينب يعلم الله ما نسيت الغاضريّه
+عمّه زينب او على بالي تمر كل لحظه رقيه
+اصغار لاچن عذّبونا اويمّچ القوم اضربونا
+عمّه زينب
+********************
+احسين جدّي يالعقيله ما تطيب آلامه
+شال راسه الشّمر واحنا ننتحب جدّامه
+واللي خلاّنه يا زينب نلطم اعلى الهامه
+عمّه زينب`;
+
+/* ---------------- Wire up ---------------- */
+$("langBtn").onclick=()=>{ LANG=LANG==="ar"?"en":"ar"; localStorage.setItem("ut_lang",LANG); applyLang(); };
+$("gearBtn").onclick=()=>$("settings").classList.toggle("open");
+$("saveBtn").onclick=saveSettings;
+["engine","gkey","gmodel","pmodel"].forEach(id=>$(id).addEventListener("change",updatePill));
+$("translateBtn").onclick=startTranslate;
+$("sampleBtn").onclick=()=>{ $("poem").value=SAMPLE; };
+$("clearBtn").onclick=()=>{ $("poem").value=""; $("poemOut").innerHTML=""; $("outHead").classList.remove("show"); hideClarify(); clearErr(); };
+$("answersBtn").onclick=()=>continueWithAnswers(collectAnswers());
+$("skipBtn").onclick=()=>continueWithAnswers(collectAnswers());
+$("reBtn").onclick=startTranslate;
+$("copyBtn").onclick=()=>{ navigator.clipboard.writeText(asText()).then(()=>{ const o=$("copyBtn").innerHTML; $("copyBtn").textContent=I18N[LANG].copied; setTimeout(()=>$("copyBtn").innerHTML=o,1500); }); };
+$("dlBtn").onclick=()=>{
+  const blob=new Blob([asText()],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="translation.txt"; a.click(); URL.revokeObjectURL(a.href);
+};
+$("poem").addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&e.key==="Enter") startTranslate(); });
+
+loadSettings(); applyLang();
+</script>
+</body>
+</html>
